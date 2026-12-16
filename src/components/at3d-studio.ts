@@ -51,6 +51,8 @@ const StudioModel = Schema.Struct({
   atActorInput: Schema.String,
   atUriInput: Schema.String,
   remoteUrlInput: Schema.String,
+  remoteModelUrlInput: Schema.String,
+  remoteGlbUrlInput: Schema.String,
   browsedActor: Schema.String,
   browsedRecords: Schema.Array(AtProtoRecordSummary),
   busyAction: Schema.String,
@@ -74,6 +76,8 @@ const StudioMessage = UiSchema.TaggedEnum({
   SubmittedAtUri: {},
   ClickedAtRecord: { uri: Schema.String },
   ChangedRemoteUrl: { value: Schema.String },
+  ChangedRemoteModelUrl: { value: Schema.String },
+  ChangedRemoteGlbUrl: { value: Schema.String },
   SubmittedRemoteUrl: {},
   ClickedPickFiles: {},
   PickedLocalFiles: { files: Schema.Array(Schema.instanceOf(File)) },
@@ -140,14 +144,24 @@ const ResolveAtUriCommand = Command.make(
 
 const ImportUrlCommand = Command.make(
   "ImportUrl",
-  { args: { url: Schema.String }, mode: "switch" },
-  ({ url }) =>
-    importRemoteUrl(url).pipe(
+  {
+    args: {
+      url: Schema.String,
+      modelUrl: Schema.String,
+      glbUrl: Schema.String,
+    },
+    mode: "switch",
+  },
+  ({ url, modelUrl, glbUrl }) =>
+    importRemoteUrl(url, {
+      ...(modelUrl ? { modelUrl } : {}),
+      ...(glbUrl ? { glbUrl } : {}),
+    }).pipe(
       Effect.match({
         onSuccess: (payload) =>
           StudioMessage.LoadedPayload({
             payload,
-            message: `Loaded remote asset "${payload.title}".`,
+            message: `Loaded static asset "${payload.title}".`,
           }),
         onFailure: (err) => StudioMessage.LoadFailed({ message: err.message }),
       }),
@@ -277,6 +291,8 @@ export const At3dStudio = Html.component({
       atActorInput: "",
       atUriInput: "",
       remoteUrlInput: "",
+      remoteModelUrlInput: "",
+      remoteGlbUrlInput: "",
       browsedActor: "",
       browsedRecords: [],
       busyAction: "load",
@@ -365,11 +381,16 @@ export const At3dStudio = Html.component({
 
     ChangedRemoteUrl: ($, { value }) => $.evolve({ remoteUrlInput: value }),
 
+    ChangedRemoteModelUrl: ($, { value }) => $.evolve({ remoteModelUrlInput: value }),
+
+    ChangedRemoteGlbUrl: ($, { value }) => $.evolve({ remoteGlbUrlInput: value }),
+
     SubmittedRemoteUrl: ($) => {
       const url = $.model.remoteUrlInput.trim();
       if (!url) {
         return $.evolve({
-          statusMessage: "Enter a direct https:// URL to a .glb or app.at3d.scene .json file.",
+          statusMessage:
+            "Enter a URL to a .glb, an app.at3d.scene .json, or a static AT3D manifest .json.",
           statusError: true,
         });
       }
@@ -378,7 +399,13 @@ export const At3dStudio = Html.component({
         busyAction: "load",
         statusMessage: `Fetching ${url}…`,
         statusError: false,
-      }).run(ImportUrlCommand.make({ url }));
+      }).run(
+        ImportUrlCommand.make({
+          url,
+          modelUrl: $.model.remoteModelUrlInput.trim(),
+          glbUrl: $.model.remoteGlbUrlInput.trim(),
+        }),
+      );
     },
 
     ClickedPickFiles: ($) =>
@@ -588,22 +615,47 @@ export const At3dStudio = Html.component({
                     h.label
                       .class("field-label")
                       .attr("for", "remote-url")
-                      .children("Direct .glb or app.at3d.scene URL"),
+                      .children("Static .glb, app.at3d.scene .json, or manifest URL"),
                     h.form
-                      .class("inline-form")
+                      .class("form-stack")
                       .on("submit", StudioMessage.SubmittedRemoteUrl())
                       .children(
-                        h.input
-                          .class("text-input")
-                          .id("remote-url")
-                          .attr("placeholder", "https://example.com/model.glb")
-                          .value(model.remoteUrlInput)
-                          .on("input", ({ value }) => StudioMessage.ChangedRemoteUrl({ value })),
-                        h.button
-                          .class("btn")
-                          .attr("type", "submit")
-                          .attr("disabled", isBusy ? "" : undefined)
-                          .children("Fetch URL"),
+                        h.div.class("inline-form").children(
+                          h.input
+                            .class("text-input")
+                            .id("remote-url")
+                            .attr(
+                              "placeholder",
+                              "./scenes/tri/manifest.json or https://example.com/model.glb",
+                            )
+                            .value(model.remoteUrlInput)
+                            .on("input", ({ value }) => StudioMessage.ChangedRemoteUrl({ value })),
+                          h.button
+                            .class("btn")
+                            .attr("type", "submit")
+                            .attr("disabled", isBusy ? "" : undefined)
+                            .children("Fetch URL"),
+                        ),
+                        h.div.class("inline-form").children(
+                          h.input
+                            .class("text-input")
+                            .id("remote-model-url")
+                            .attr("aria-label", "Optional model.json URL")
+                            .attr("placeholder", "Optional companion model.json URL")
+                            .value(model.remoteModelUrlInput)
+                            .on("input", ({ value }) =>
+                              StudioMessage.ChangedRemoteModelUrl({ value }),
+                            ),
+                          h.input
+                            .class("text-input")
+                            .id("remote-glb-url")
+                            .attr("aria-label", "Optional model .glb URL")
+                            .attr("placeholder", "Optional companion .glb URL")
+                            .value(model.remoteGlbUrlInput)
+                            .on("input", ({ value }) =>
+                              StudioMessage.ChangedRemoteGlbUrl({ value }),
+                            ),
+                        ),
                       ),
                   ),
                   h.div

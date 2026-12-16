@@ -156,60 +156,137 @@ export function importLocalFiles(
   });
 }
 
+import { loadStaticExhibit, loadStaticManifestUrl, type StaticFetchFn } from "./static-import.ts";
+
+export interface RemoteImportOptions {
+  readonly modelUrl?: string;
+  readonly glbUrl?: string;
+}
+
+function isStaticManifestJson(obj: unknown): boolean {
+  if (!obj || typeof obj !== "object") return false;
+  const rec = obj as Record<string, unknown>;
+  return (
+    (rec.kind === "scene" && typeof rec.sceneUrl === "string") ||
+    ((rec.kind === "model" || rec.kind === "animated-glb") && typeof rec.glbUrl === "string")
+  );
+}
+
+function normalizeHttpOrRelativeUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("/") || trimmed.startsWith("./") || trimmed.startsWith("../")) {
+    return trimmed;
+  }
+  const parsed = new URL(trimmed);
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error(
+      "Enter an https://, http://, or relative URL to a .glb, app.at3d.scene .json, or static manifest.",
+    );
+  }
+  return parsed.href;
+}
+
 export function importRemoteUrl(
   rawUrl: string,
-  fetchFn: (input: string) => Promise<Response> = (input) => globalThis.fetch(input),
+  options: RemoteImportOptions = {},
+  fetchFn: StaticFetchFn = (input) => globalThis.fetch(input),
 ): Effect.Effect<ExhibitPayload, LocalImportError> {
-  return Effect.tryPromise({
-    try: async () => {
-      const url = new URL(rawUrl.trim());
-      if (url.protocol !== "https:" && url.protocol !== "http:") {
-        throw new Error("Enter an https:// or http:// URL to a .glb or app.at3d.scene .json file.");
+  return Effect.gen(function* () {
+    const primaryUrl = yield* Effect.try({
+      try: () => normalizeHttpOrRelativeUrl(rawUrl),
+      catch: (cause) =>
+        new LocalImportError({
+          message: cause instanceof Error ? cause.message : String(cause),
+          cause,
+        }),
+    });
+    const modelUrl = options.modelUrl?.trim()
+      ? yield* Effect.try({
+          try: () => normalizeHttpOrRelativeUrl(options.modelUrl!),
+          catch: (cause) =>
+            new LocalImportError({
+              message: cause instanceof Error ? cause.message : String(cause),
+              cause,
+            }),
+        })
+      : undefined;
+    const glbUrl = options.glbUrl?.trim()
+      ? yield* Effect.try({
+          try: () => normalizeHttpOrRelativeUrl(options.glbUrl!),
+          catch: (cause) =>
+            new LocalImportError({
+              message: cause instanceof Error ? cause.message : String(cause),
+              cause,
+            }),
+        })
+      : undefined;
+
+    const cleanPath = primaryUrl.split(/[?#]/)[0]?.toLowerCase() ?? "";
+    if (cleanPath.endsWith(".glb")) {
+      return yield* loadStaticExhibit(
+        {
+          kind: "animated-glb",
+          glbUrl: primaryUrl,
+          ...(modelUrl ? { recordUrl: modelUrl } : {}),
+        },
+        fetchFn,
+      ).pipe(Effect.mapError((cause) => new LocalImportError({ message: cause.message, cause })));
+    }
+
+    if (cleanPath.endsWith(".json")) {
+      const probe = yield* Effect.tryPromise({
+        try: async () => {
+          const res = await fetchFn(primaryUrl);
+          if (!res.ok)
+            throw new Error(`HTTP ${res.status} ${res.statusText} fetching ${primaryUrl}`);
+          return (await res.json()) as unknown;
+        },
+        catch: (cause) =>
+          new LocalImportError({
+            message: cause instanceof Error ? cause.message : String(cause),
+            cause,
+          }),
+      });
+
+      if (isStaticManifestJson(probe)) {
+        return yield* loadStaticManifestUrl(primaryUrl, fetchFn).pipe(
+          Effect.mapError((cause) => new LocalImportError({ message: cause.message, cause })),
+        );
       }
 
-      const res = await fetchFn(url.href);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status} ${res.statusText} fetching ${url.href}`);
+      if (isSceneRecordJson(probe)) {
+        return yield* loadStaticExhibit(
+          {
+            kind: "scene",
+            sceneUrl: primaryUrl,
+            ...(modelUrl || glbUrl
+              ? {
+                  models: [
+                    {
+                      ...(modelUrl ? { recordUrl: modelUrl } : {}),
+                      ...(glbUrl ? { glbUrl } : {}),
+                    },
+                  ],
+                }
+              : {}),
+          },
+          fetchFn,
+        ).pipe(Effect.mapError((cause) => new LocalImportError({ message: cause.message, cause })));
       }
 
-      const name = decodeURIComponent(url.pathname.split("/").filter(Boolean).pop() ?? "asset");
-      const contentType = res.headers.get("content-type") ?? "";
-      const looksJson =
-        url.pathname.toLowerCase().endsWith(".json") || contentType.includes("application/json");
+      return yield* new LocalImportError({
+        message:
+          "URL returned JSON, but it is neither a static AT3D manifest nor an app.at3d.scene record.",
+      });
+    }
 
-      if (looksJson) {
-        const parsed: unknown = await res.json();
-        if (!isSceneRecordJson(parsed)) {
-          throw new Error("URL returned JSON, but it does not look like an app.at3d.scene record.");
-        }
-        return {
-          id: `url:scene:${url.href}`,
-          kind: "scene",
-          title: parsed.name || name.replace(/\.json$/i, ""),
-          description: parsed.description ?? `Loaded from ${url.hostname}.`,
-          sourceLabel: `URL · ${url.hostname}`,
-          ...(parsed.license ? { license: parsed.license } : {}),
-          playback: DEFAULT_PLAYBACK,
-          scene: parsed,
-          models: {},
-        } satisfies ExhibitPayload;
-      }
-
-      const bytes = toStrictUint8Array(new Uint8Array(await res.arrayBuffer()));
-      return {
-        id: `url:glb:${url.href}`,
+    return yield* loadStaticExhibit(
+      {
         kind: "animated-glb",
-        title: name.replace(/\.glb$/i, ""),
-        description: `Binary glTF loaded from ${url.hostname}.`,
-        sourceLabel: `URL · ${url.hostname}`,
-        playback: DEFAULT_PLAYBACK,
-        glb: bytes,
-      } satisfies ExhibitPayload;
-    },
-    catch: (cause) =>
-      new LocalImportError({
-        message: cause instanceof Error ? cause.message : String(cause),
-        cause,
-      }),
+        glbUrl: primaryUrl,
+        ...(modelUrl ? { recordUrl: modelUrl } : {}),
+      },
+      fetchFn,
+    ).pipe(Effect.mapError((cause) => new LocalImportError({ message: cause.message, cause })));
   });
 }

@@ -152,7 +152,56 @@ try {
 
   console.log("Verified Studio (default, mocked ATProto PDS, presets/manifest/bake) and Exhibits.");
 
-  // 5. Baked Web Tile Snapshot + Storybook Controls + Rebake
+  // 4b. Static manifest import in Studio + Static Fixtures stories (real usegpu-at3d triangle assets)
+  await openStory(findStoryId("studio--", "static-manifest-import"));
+  await page
+    .locator("at3d-exhibit h2.title")
+    .filter({ hasText: /^Triforce$/ })
+    .waitFor();
+  await page
+    .locator("details.manifest-card code")
+    .filter({ hasText: "/blobs/triforce-piece.glb" })
+    .waitFor();
+
+  await openStory(findStoryId("static-fixtures--", "flat-black-triangle"));
+  await page.locator("at3d-exhibit h2.title").filter({ hasText: "Flat Black Triangle" }).waitFor();
+  await page.locator("at3d-exhibit .badge").filter({ hasText: "Static GLB" }).waitFor();
+
+  await openStory(findStoryId("static-fixtures--", "black-triangle-scene"));
+  await page
+    .locator("at3d-exhibit h2.title")
+    .filter({ hasText: "The Infamous Black Triangle" })
+    .waitFor();
+
+  await openStory(findStoryId("static-fixtures--", "black-triangle-awakening"));
+  await page
+    .locator("at3d-exhibit h2.title")
+    .filter({ hasText: "Black Triangle Awakening" })
+    .waitFor();
+
+  await openStory(findStoryId("static-fixtures--", "triforce-spin-and-breathe"));
+  await page
+    .locator("at3d-exhibit h2.title")
+    .filter({ hasText: "Triforce Spin & Breathe" })
+    .waitFor();
+
+  await openStory(findStoryId("static-fixtures--", "triforce-shared-scene"));
+  await page
+    .locator("at3d-exhibit h2.title")
+    .filter({ hasText: /^Triforce$/ })
+    .waitFor();
+
+  console.log("Verified Static Fixtures (black-tri & tri via createStaticAssetSource).");
+
+  // 5. Baked Web Tile Snapshots + Storybook Controls + Rebake
+  const awakeningSnapshotId = findStoryId("web-tile--", "animated-awakening");
+  await openStory(awakeningSnapshotId);
+  const awakeningFrame = page.frameLocator('iframe[title="Baked AT3D exhibit"]');
+  await awakeningFrame
+    .locator("at3d-exhibit h2.title")
+    .filter({ hasText: "Black Triangle Awakening" })
+    .waitFor();
+
   const snapshotId = findStoryId("web-tile--", "snapshot");
   await page.goto(`${base}?path=/story/${snapshotId}`);
   const canvas = page.frameLocator("#storybook-preview-iframe");

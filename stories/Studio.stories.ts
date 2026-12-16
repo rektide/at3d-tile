@@ -159,3 +159,43 @@ export const PreviewPresetsManifestAndTheme: Story = {
     await expect(paths).toContain("/blobs/golden-prism.glb");
   },
 };
+
+export const StaticManifestImport: Story = {
+  name: "Static manifest URL import",
+  play: async ({ canvasElement }) => {
+    const studio = canvasElement.querySelector("at3d-studio");
+    if (!studio) throw new Error("Expected <at3d-studio> element.");
+
+    await waitFor(async () => {
+      const title = studio.querySelector("at3d-exhibit")?.shadowRoot?.querySelector("h2.title");
+      await expect(title?.textContent?.trim()).toBe("Triforce Animated");
+    });
+
+    findButton(studio, /URL & Local files/).click();
+
+    await waitFor(async () => {
+      await expect(studio.querySelector("#remote-url")).not.toBeNull();
+    });
+
+    const urlInput = studio.querySelector<HTMLInputElement>("#remote-url")!;
+    urlInput.value = "./scenes/tri/manifest.json";
+    urlInput.dispatchEvent(new Event("input", { bubbles: true }));
+    urlInput.form!.requestSubmit();
+
+    await waitFor(async () => {
+      const title = studio.querySelector("at3d-exhibit")?.shadowRoot?.querySelector("h2.title");
+      await expect(title?.textContent?.trim()).toBe("Triforce");
+    });
+
+    const manifest = studio.querySelector<HTMLDetailsElement>("details.manifest-card")!;
+    manifest.querySelector<HTMLElement>("summary")!.click();
+    await waitFor(async () => {
+      const paths = Array.from(manifest.querySelectorAll<HTMLElement>(".manifest-list code")).map(
+        (el) => el.textContent?.trim(),
+      );
+      await expect(paths).toContain("/scene.json");
+      await expect(paths).toContain("/models/triforce-piece.json");
+      await expect(paths).toContain("/blobs/triforce-piece.glb");
+    });
+  },
+};

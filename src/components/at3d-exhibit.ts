@@ -352,7 +352,9 @@ export const At3dExhibit = Html.component({
         ? "app.at3d.scene"
         : payload?.kind === "animated-glb"
           ? "Animated GLB"
-          : "AT3D";
+          : payload?.kind === "model"
+            ? "Static GLB"
+            : "AT3D";
 
     const showOverlay = !payload || model.status === "fallback" || model.status === "error";
 
@@ -384,7 +386,7 @@ export const At3dExhibit = Html.component({
                     ),
                   )
               : null,
-            payload && (payload.kind !== "scene" || model.playback.orbitLight)
+            payload && (payload.kind === "animated-glb" || model.playback.orbitLight)
               ? h.button
                   .class("btn")
                   .attr("type", "button")
@@ -392,7 +394,7 @@ export const At3dExhibit = Html.component({
                   .on("click", ExhibitMessage.ToggledPause())
                   .children(model.playback.paused ? "▶ Play" : "❚❚ Pause")
               : null,
-            payload && (payload.kind !== "scene" || model.playback.orbitLight)
+            payload && (payload.kind === "animated-glb" || model.playback.orbitLight)
               ? h.select
                   .class("select")
                   .attr("aria-label", "Playback speed")
