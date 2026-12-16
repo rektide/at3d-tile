@@ -26,5 +26,14 @@
       }
     ]
   },
-  "include": ["src", "tests", "vite.config.ts", "vite.viewer.config.ts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "tests",
+    "stories",
+    "scripts",
+    ".storybook",
+    "vite.config.ts",
+    "vite.viewer.config.ts",
+    "vitest.config.ts"
+  ]
 }
