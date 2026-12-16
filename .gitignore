@@ -1,4 +1,9 @@
 
+# Dependencies & build outputs
+node_modules/
+dist/
+.test-agent/
+
 # Beads / Dolt files (added by bd init)
 .dolt/
 *.db

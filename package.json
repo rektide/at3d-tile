@@ -1,22 +1,77 @@
 {
-	"name": "at3d-tile",
-	"version": "1.0.0",
-	"description": "",
-	"main": "index.js",
-	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1"
-	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/rektide/at3d-tile.git"
-	},
-	"keywords": [],
-	"author": "rektide de la faye",
-	"license": "MIT",
-	"type": "module",
-	"bugs": {
-		"url": "https://github.com/rektide/at3d-tile/issues"
-	},
-	"homepage": "https://github.com/rektide/at3d-tile#readme",
-	"module": "at3d-tile.js"
+  "name": "at3d-tile",
+  "version": "0.1.0",
+  "description": "Static Effect UI studio and offline Use.GPU Web Tile baker for ATProto 3D (app.at3d.*) scenes and models.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "build": "pnpm run build:viewer && pnpm run build:studio",
+    "build:viewer": "vite build --config vite.viewer.config.ts",
+    "build:studio": "vite build --config vite.config.ts",
+    "check": "concurrently 'pnpm:check:*'",
+    "check:tsrs": "TSRS_FAST=1 tsrs --noEmit",
+    "check:effect-tsgo": "effect-tsgo tsrs --noEmit",
+    "check:lint": "TSRS_FAST=1 effect-tsgo oxlint --type-aware",
+    "check:fmt": "oxfmt --check src tests vite.config.ts vite.viewer.config.ts vitest.config.ts",
+    "fix": "concurrently 'pnpm:fix:*'",
+    "fix:fmt": "oxfmt src tests vite.config.ts vite.viewer.config.ts vitest.config.ts",
+    "fix:lint": "oxlint --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rektide/at3d-tile.git"
+  },
+  "keywords": [],
+  "author": "rektide de la faye",
+  "bugs": {
+    "url": "https://github.com/rektide/at3d-tile/issues"
+  },
+  "homepage": "https://github.com/rektide/at3d-tile#readme",
+  "module": "at3d-tile.js",
+  "dependencies": {
+    "@atcute/cbor": "^2.3.8",
+    "@atcute/cid": "^2.5.0",
+    "@atcute/varint": "^2.0.3",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@use-gpu/at3d": "file:../usegpu-at3d/packages/at3d",
+    "@use-gpu/core": "^0.21.0",
+    "@use-gpu/frame": "^0.21.0",
+    "@use-gpu/gltf": "^0.21.0",
+    "@use-gpu/interact": "^0.21.0",
+    "@use-gpu/live": "^0.21.0",
+    "@use-gpu/math": "^0.21.0",
+    "@use-gpu/parse": "^0.21.0",
+    "@use-gpu/scene": "^0.21.0",
+    "@use-gpu/shader": "^0.21.0",
+    "@use-gpu/state": "^0.21.0",
+    "@use-gpu/traits": "^0.21.0",
+    "@use-gpu/webgpu": "^0.21.0",
+    "@use-gpu/wgsl": "^0.21.0",
+    "@use-gpu/workbench": "^0.21.0",
+    "effect": "^4.2.1",
+    "gl-matrix": "^3.4.4"
+  },
+  "devDependencies": {
+    "@atcute/car": "^6.2.0",
+    "@dasl/tile-car-reader": "^2.0.4",
+    "@effect/tsgo": "^0.78.0",
+    "@types/node": "^26.6.12",
+    "@typescript/native-preview": "7.0.0-dev.20260707.2",
+    "@webgpu/types": "^0.1.74",
+    "concurrently": "^10.1.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "1.97.0",
+    "playwright-core": "^1.66.0",
+    "tsrs": "7.1.0-rc.3",
+    "vite": "^8.4.3",
+    "vite-plugin-wasm": "^3.6.0",
+    "vitest": "^5.1.2"
+  }
 }
