@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@use-gpu/workbench': file:../usegpu-at3d/packages/workbench
+
 importers:
 
   .:
@@ -66,8 +69,8 @@ importers:
         specifier: ^0.21.0
         version: 0.21.0
       '@use-gpu/workbench':
-        specifier: ^0.21.0
-        version: 0.21.0
+        specifier: file:../usegpu-at3d/packages/workbench
+        version: file:../usegpu-at3d/packages/workbench
       effect:
         specifier: ^4.2.1
         version: 4.2.1
@@ -1345,8 +1348,8 @@ packages:
   '@use-gpu/wgsl@0.21.0':
     resolution: {integrity: sha512-9c2D0GuhCpXyVDc11ltKazjTguXDTfui/Pjl1tOwFHdtfjt+gjgiFdelV+9avBKXTm0EXubgJvzPNYGR0c5vcw==}
 
-  '@use-gpu/workbench@0.21.0':
-    resolution: {integrity: sha512-qxnajt0LBnaZ4VRYWT/k6hWV6eLpxz9QSriGlZLbrLRIZMfjN48FbSwYnXxe88gZh0lc010AlEVh16/7O8KHBQ==}
+  '@use-gpu/workbench@file:../usegpu-at3d/packages/workbench':
+    resolution: {directory: ../usegpu-at3d/packages/workbench, type: directory}
 
   '@vitest/mocker@5.1.2':
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
@@ -2684,7 +2687,8 @@ snapshots:
       '@use-gpu/shader': 0.21.0
       '@use-gpu/state': 0.21.0
       '@use-gpu/wgsl': 0.21.0
-      '@use-gpu/workbench': 0.21.0
+      '@use-gpu/workbench': file:../usegpu-at3d/packages/workbench
+      gl-matrix: 3.4.4
     transitivePeerDependencies:
       - '@75lb/nature'
       - '@types/node'
@@ -2713,7 +2717,7 @@ snapshots:
       '@use-gpu/live': 0.21.0
       '@use-gpu/shader': 0.21.0
       '@use-gpu/state': 0.21.0
-      '@use-gpu/workbench': 0.21.0
+      '@use-gpu/workbench': file:../usegpu-at3d/packages/workbench
       mikktspace: 1.1.1
     transitivePeerDependencies:
       - '@75lb/nature'
@@ -2726,7 +2730,7 @@ snapshots:
     dependencies:
       '@use-gpu/frame': 0.21.0
       '@use-gpu/plot': 0.21.0
-      '@use-gpu/workbench': 0.21.0
+      '@use-gpu/workbench': file:../usegpu-at3d/packages/workbench
     transitivePeerDependencies:
       - '@75lb/nature'
 
@@ -2745,7 +2749,7 @@ snapshots:
       '@use-gpu/frame': 0.21.0
       '@use-gpu/live': 0.21.0
       '@use-gpu/shader': 0.21.0
-      '@use-gpu/workbench': 0.21.0
+      '@use-gpu/workbench': file:../usegpu-at3d/packages/workbench
     transitivePeerDependencies:
       - '@75lb/nature'
 
@@ -2755,7 +2759,7 @@ snapshots:
       '@use-gpu/frame': 0.21.0
       '@use-gpu/live': 0.21.0
       '@use-gpu/shader': 0.21.0
-      '@use-gpu/workbench': 0.21.0
+      '@use-gpu/workbench': file:../usegpu-at3d/packages/workbench
     transitivePeerDependencies:
       - '@75lb/nature'
 
@@ -2783,13 +2787,13 @@ snapshots:
     dependencies:
       '@use-gpu/core': 0.21.0
       '@use-gpu/live': 0.21.0
-      '@use-gpu/workbench': 0.21.0
+      '@use-gpu/workbench': file:../usegpu-at3d/packages/workbench
     transitivePeerDependencies:
       - '@75lb/nature'
 
   '@use-gpu/wgsl@0.21.0': {}
 
-  '@use-gpu/workbench@0.21.0':
+  '@use-gpu/workbench@file:../usegpu-at3d/packages/workbench':
     dependencies:
       '@use-gpu/core': 0.21.0
       '@use-gpu/frame': 0.21.0

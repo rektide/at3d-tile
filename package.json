@@ -58,7 +58,7 @@
     "@use-gpu/traits": "^0.21.0",
     "@use-gpu/webgpu": "^0.21.0",
     "@use-gpu/wgsl": "^0.21.0",
-    "@use-gpu/workbench": "^0.21.0",
+    "@use-gpu/workbench": "file:../usegpu-at3d/packages/workbench",
     "effect": "^4.2.1",
     "gl-matrix": "^3.4.4"
   },

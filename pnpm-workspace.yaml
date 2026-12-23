@@ -1,2 +1,5 @@
 allowBuilds:
   esbuild: true
+
+overrides:
+  "@use-gpu/workbench": "file:../usegpu-at3d/packages/workbench"
