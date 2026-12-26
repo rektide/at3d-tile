@@ -8,6 +8,8 @@ generated: { by: "model:openai/gpt-6.3-astra", at: 2026-12-26 }
 sources:
   - resource: "opencode://ses_d4b8bd7f8ffez931HwoSgQgmto"
     title: Implemented both input paths and checked neutral hardware state through Chromium and Vite
+  - resource: "opencode://ses_d4b8e5df4ffeLWutGgTZhASjjQ"
+    title: Integrated the live input picker and checked the device in the standalone lab
   - resource: https://github.com/torvalds/linux/blob/master/Documentation/input/joydev/joystick-api.rst
     title: Initial state, absolute joystick events and normalization
   - resource: https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API
@@ -17,7 +19,8 @@ sources:
 # SpaceNavigator input
 
 Run `pnpm dev` on the Linux desktop with the SpaceNavigator connected.
-Open the loopback URL Vite prints and select `auto` or `linux`. In DevTools
+Open [SpaceNavigator](http://127.0.0.1:5173/?navigator) on the local server
+and select **Auto detect** or **Linux joystick**. In DevTools
 Network, inspect `/__navigator/events` → **EventStream**, or run:
 
 ```sh
@@ -38,4 +41,7 @@ matching `/dev/input/jsN`, and closes it when the last client leaves.
 On static hosts, [auto](../src/navigator/input.ts) uses the Gamepad API.
 Focus the HTTPS or localhost page and press a device button. The browser
 must expose the matching USB IDs and six raw axes with two buttons. If it
-doesn't, use local Vite. Select `gamepad` to test that path in development.
+doesn't, use local Vite. Select **Browser gamepad** to test that path in development.
+
+See [the lab controls](../README.md#spacenavigator) for the two hardware buttons,
+camera gain and keyboard fallback.
