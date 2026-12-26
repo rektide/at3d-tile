@@ -36,13 +36,15 @@ function fixMikktspaceWasmPlugin(): Plugin {
     name: "fix-mikktspace-wasm-circular-init",
     enforce: "pre",
     transform(code, id) {
-      if (id.endsWith("/mikktspace/dist/module/mikktspace_module.js")) {
+      // Vite appends a dependency version query in development.
+      const path = id.split("?", 1)[0];
+      if (path.endsWith("/mikktspace/dist/module/mikktspace_module.js")) {
         return {
           code: `export * from "./mikktspace_module_bg.js";`,
           map: null,
         };
       }
-      if (id.endsWith("/mikktspace/dist/module/mikktspace_module_bg.js")) {
+      if (path.endsWith("/mikktspace/dist/module/mikktspace_module_bg.js")) {
         const replaced = code.replace(
           /import \* as wasm from ['"]\.\/mikktspace_module_bg\.wasm['"];?/,
           `import __mikktWasmUrl from "./mikktspace_module_bg.wasm?url";\nlet wasm;`,
@@ -75,12 +77,8 @@ const config: StorybookConfig = {
     };
     viteConfig.optimizeDeps = {
       ...viteConfig.optimizeDeps,
-      exclude: [
-        ...(viteConfig.optimizeDeps?.exclude ?? []),
-        "@use-gpu/at3d",
-        "@use-gpu/glyph",
-        "mikktspace",
-      ],
+      // Prebundle AT3D, including the CommonJS ndarray dependencies of glTF Transform.
+      exclude: [...(viteConfig.optimizeDeps?.exclude ?? []), "@use-gpu/glyph", "mikktspace"],
     };
     viteConfig.build = {
       ...viteConfig.build,
