@@ -20,6 +20,8 @@ import {
 export class SpaceNavigator extends HTMLElement {
   static observedAttributes = ["source", "headless"];
   /** @internal */
+  listening = false;
+  /** @internal */
   scope?: ReturnType<typeof mountScope>;
   /** @internal */
   closeInput?: () => void;
@@ -51,19 +53,23 @@ export class SpaceNavigator extends HTMLElement {
   }
 
   connectedCallback() {
+    this.listening = true;
     document.addEventListener("visibilitychange", this.restart);
     this.restart();
     this.renderScope();
   }
 
   disconnectedCallback() {
+    this.listening = false;
     document.removeEventListener("visibilitychange", this.restart);
     this.stop();
+    this.report({ state: "waiting", message: "Disconnected" });
     this.renderScope();
   }
 
   attributeChangedCallback(name: string, before: string | null, after: string | null) {
-    if (!this.isConnected || before === after) return;
+    // On upgrade of declarative markup isConnected can be true before connectedCallback.
+    if (!this.listening || before === after) return;
     if (name === "source") this.restart();
     // Histories from different devices or a simulated run must not be mistaken for one another.
     this.renderScope();
@@ -72,13 +78,14 @@ export class SpaceNavigator extends HTMLElement {
   /** Provide a complete state while source="manual". Button bits 0 and 1 are left and right. */
   setMoment(axes: Axes, buttons = 0) {
     if (this.source !== "manual") throw new Error('setMoment requires source="manual"');
-    if (axes.length !== 6 || !axes.every((x) => Number.isFinite(x) && Math.abs(x) <= 1)) {
+    const snapshot: Axes = [...axes];
+    if (snapshot.length !== 6 || !snapshot.every((x) => Number.isFinite(x) && Math.abs(x) <= 1)) {
       throw new RangeError("Expected six normalized axes in [-1, 1]");
     }
     if (!Number.isInteger(buttons) || buttons < 0 || buttons > 3) {
       throw new RangeError("Expected a two-button mask in [0, 3]");
     }
-    if (this.isConnected && !document.hidden) this.sample([...axes], buttons, "manual");
+    if (this.listening && !document.hidden) this.sample(snapshot, buttons, "manual");
   }
 
   /** @internal */
@@ -100,9 +107,11 @@ export class SpaceNavigator extends HTMLElement {
 
   /** @internal */
   stop() {
+    const previous = this.current;
     this.closeInput?.();
     this.closeInput = undefined;
-    this.sample(ZERO, 0, this.source);
+    // An active hardware adapter already emits its own release when closed.
+    if (this.current === previous) this.sample(ZERO, 0, this.source);
   }
 
   /** @internal */

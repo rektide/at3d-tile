@@ -79,6 +79,12 @@ export const CameraLink = Mount.makeStream(
           const key = event.code.slice(3);
           if (event.type === "keydown") {
             if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+            const target = event.composedPath()[0];
+            if (
+              target instanceof HTMLElement &&
+              (target.isContentEditable || target.matches("input:not([type=range]), textarea"))
+            )
+              return;
             // Don't let a still-focused source picker interpret flight keys as typeahead.
             event.preventDefault();
             if (event.repeat) return;
