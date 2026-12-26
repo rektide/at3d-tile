@@ -70,6 +70,12 @@ body {
   font-size: 13px;
 }
 
+.navigator-link {
+  color: var(--studio-ok);
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
+
 .fmt {
   margin-left: auto;
   font-family: var(--studio-mono);

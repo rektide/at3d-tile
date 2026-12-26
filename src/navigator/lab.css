@@ -1,0 +1,247 @@
+:root {
+  color-scheme: dark;
+  background: #0c1117;
+  color: #e2edf4;
+  font:
+    14px system-ui,
+    sans-serif;
+  --line: #28343f;
+  --quiet: #a4b6c3;
+  --mint: #6bedd0;
+  --readout: ui-monospace, "Cascadia Code", monospace;
+}
+
+body {
+  margin: 0;
+}
+
+.navigator-lab {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  accent-color: var(--mint);
+}
+
+.navigator-lab :where(button, select) {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  background: #141e27;
+  border: 1px solid #344350;
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.navigator-lab :where(button, select):hover {
+  border-color: var(--mint);
+}
+
+.navigator-lab button[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: #326961;
+  background: #11302d;
+}
+
+.navigator-lab :focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+.lab-header,
+.scene-bar,
+.flight-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px clamp(12px, 2vw, 28px);
+}
+
+.lab-header {
+  border-bottom: 1px solid var(--line);
+  gap: 12px 20px;
+  padding-block: 16px;
+}
+
+.lab-back {
+  color: var(--mint);
+  font: 650 14px var(--readout);
+  text-decoration: none;
+}
+
+.lab-back:hover {
+  text-decoration: underline;
+}
+
+.lab-header h1 {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  margin: 0 auto 0 0;
+}
+
+.lab-header label,
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.source > span,
+.speed > span:first-child {
+  font: 11px var(--readout);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--quiet);
+}
+
+.signal {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 9px;
+  align-items: center;
+  color: #ffba71;
+  font: 12px/1.5 var(--readout);
+  max-width: 38ch;
+}
+
+.signal.connected {
+  color: var(--mint);
+}
+
+.signal::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.toggle-scope svg {
+  width: 20px;
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(350px, 32vw, 460px);
+  flex: 1;
+}
+
+.lab-grid.full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.flight {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #0f151c;
+}
+
+.scene-bar {
+  border-bottom: 1px solid var(--line);
+}
+
+.scene-bar select {
+  font-size: 15px;
+  max-width: 100%;
+  font-weight: 600;
+}
+
+.lab-error {
+  margin: 0;
+  padding: 12px;
+  color: #ffba71;
+  overflow-wrap: anywhere;
+}
+
+.flight at3d-exhibit {
+  position: relative;
+  flex: 1 0 380px;
+  min-height: 0;
+}
+
+.flight-bar {
+  border-top: 1px solid var(--line);
+  padding-block: 16px 6px;
+}
+
+.speed {
+  margin-right: auto;
+}
+
+.speed input {
+  width: clamp(100px, 11vw, 200px);
+  cursor: pointer;
+}
+
+.gain {
+  font: 13px var(--readout);
+  color: var(--mint);
+}
+
+.flight-bar kbd {
+  color: var(--quiet);
+  font: 11px var(--readout);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+
+.flight-guide {
+  margin: 0;
+  color: var(--quiet);
+  padding: 8px clamp(12px, 2vw, 28px) 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.instrument {
+  align-content: center;
+  min-width: 0;
+  border-left: 1px solid var(--line);
+}
+
+@media (max-width: 940px) {
+  .lab-header {
+    gap: 10px 14px;
+  }
+  .signal {
+    order: 1;
+    max-width: none;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 800px) {
+  .lab-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .instrument {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .instrument space-navigator {
+    max-width: 460px;
+    margin: auto;
+  }
+  .flight at3d-exhibit {
+    flex-basis: clamp(320px, 52dvh, 580px);
+  }
+  .speed {
+    flex-basis: 100%;
+  }
+  .speed input {
+    flex: 1;
+  }
+  .lab-header h1 {
+    flex-basis: 60%;
+  }
+}
