@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { build, defineConfig, type Plugin } from "vite";
 import wasm from "vite-plugin-wasm";
+import { navigatorPlugin } from "./scripts/navigator.ts";
 
 function stubUnusedGlyphPlugin(): Plugin {
   return {
@@ -77,7 +78,7 @@ const studioUrl = (process.env.STUDIO_URL || "https://at3dtile.wisp.place").repl
 
 export default defineConfig({
   base: "./",
-  plugins: [wasm(), stubUnusedGlyphPlugin(), serveViewerBundleInDev()],
+  plugins: [wasm(), stubUnusedGlyphPlugin(), serveViewerBundleInDev(), navigatorPlugin()],
   define: {
     __STUDIO_URL__: JSON.stringify(studioUrl),
   },
