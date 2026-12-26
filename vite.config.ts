@@ -83,7 +83,7 @@ export default defineConfig({
     __STUDIO_URL__: JSON.stringify(studioUrl),
   },
   optimizeDeps: {
-    exclude: ["@use-gpu/at3d", "@use-gpu/glyph"],
+    exclude: ["@use-gpu/glyph", "mikktspace"],
   },
   server: {
     host: "127.0.0.1",
