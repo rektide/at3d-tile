@@ -224,11 +224,11 @@ export const NavigatorLab = Html.component({
               ),
               h.button
                 .on("click", Message.Home())
-                .children("Reset view", hardware ? h.kbd("L") : null),
+                .children("Reset view", hardware ? h.kbd("B1") : null),
               h.button
                 .attr("aria-pressed", `${camera.locked}`)
                 .on("click", Message.ToggleLock())
-                .children("Lock camera", hardware ? h.kbd("R") : null),
+                .children("Lock camera", hardware ? h.kbd("B2") : null),
             ),
             h.p
               .class("flight-guide")
@@ -247,7 +247,10 @@ export const NavigatorLab = Html.component({
           h.aside
             .class("instrument")
             .attr("hidden", headless ? "" : undefined)
-            .children(Instrument(h).headless(headless).source(source)),
+            .children(
+              Instrument(h).headless(headless).source(source),
+              h.p.class("scope-guide").children("Hold to build the glow · 60 s afterimages"),
+            ),
         ),
       );
   },

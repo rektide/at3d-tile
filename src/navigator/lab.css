@@ -209,6 +209,13 @@ body {
   border-left: 1px solid var(--line);
 }
 
+.scope-guide {
+  color: var(--quiet);
+  text-align: center;
+  font: 12px/1.5 var(--readout);
+  margin: 12px 8px;
+}
+
 @media (max-width: 940px) {
   .lab-header {
     gap: 10px 14px;
@@ -233,7 +240,11 @@ body {
     margin: auto;
   }
   .flight at3d-exhibit {
-    flex-basis: clamp(320px, 52dvh, 580px);
+    flex-basis: clamp(280px, min(92vw, 52dvh), 580px);
+  }
+  .scene-bar select {
+    flex: 1;
+    min-width: 130px;
   }
   .speed {
     flex-basis: 100%;
