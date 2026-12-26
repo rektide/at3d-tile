@@ -88,3 +88,12 @@ replaced. Set `source="manual"` and call `puck.setMoment([0.4, 0, 0, 0, 0, 0])`
 to inject normalized input. Remove the element to release its input and timers.
 See the [Use.GPU camera contract](file:///home/rektide/src/usegpu-at3d/doc/consumer/at3d-tile.md)
 for integrating the same stream into another scene.
+
+### Develop and replay
+
+Open the [lab with the Effect UI inspector](http://127.0.0.1:5173/?navigator&source=demo&devtools)
+under `pnpm dev`. The [DX guide](docs/navigator-dx.md) walks through five Storybook
+fixtures, live axis controls, and replay of the latest 300 UI log entries.
+`pnpm build` generates the instrument manifest at `dist/custom-elements.json`.
+After building, use `pnpm test:navigator` for the full lab and
+`pnpm test:navigator-camera` for the standalone viewer's WebGPU and mouse handoff.

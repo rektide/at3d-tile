@@ -15,7 +15,11 @@ if (params.has("navigator")) {
   const container = document.createElement("div");
   document.querySelector("at3d-studio")!.replaceWith(container);
   const lab = BrowserHost.mount(NavigatorLab, labProps(params), container, { head: false });
-  Effect.runFork(Layer.launch(lab.pipe(Layer.provide(exhibit))));
+  const tools =
+    import.meta.env.DEV && params.has("devtools")
+      ? (await import("./navigator/devtools.ts")).navigatorDevTools
+      : Layer.empty;
+  Effect.runFork(Layer.launch(lab.pipe(Layer.provide(tools), Layer.provide(exhibit))));
 } else {
   const [{ defineAt3dStudio }] = await Promise.all([
     import("./components/at3d-studio.ts"),
