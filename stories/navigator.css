@@ -1,0 +1,50 @@
+.navigator-story {
+  max-width: 1100px;
+  margin: auto;
+  padding: clamp(12px, 3vw, 32px);
+  display: grid;
+  gap: 16px;
+  color: var(--studio-ink);
+  font: 14px/1.5 var(--studio-font);
+
+  & > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  & strong {
+    margin-inline-end: auto;
+  }
+
+  & button,
+  & pre {
+    color: inherit;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-border);
+    border-radius: 6px;
+  }
+
+  & button {
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+
+  & button:hover,
+  & button:focus-visible {
+    border-color: var(--studio-accent);
+  }
+
+  & small {
+    color: var(--studio-muted);
+  }
+
+  & pre {
+    font-family: var(--studio-mono);
+    margin: 0;
+    padding: 16px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}

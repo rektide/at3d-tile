@@ -25,7 +25,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:browser": "node tests/browser.mjs",
-    "test:storybook": "node tests/storybook.mjs"
+    "test:storybook": "node tests/storybook.mjs",
+    "test:navigator-stories": "node tests/navigator-stories.mjs"
   },
   "repository": {
     "type": "git",
@@ -66,6 +67,7 @@
     "@atcute/car": "^6.2.0",
     "@dasl/tile-car-reader": "^2.0.4",
     "@effect/tsgo": "^0.78.0",
+    "@effect/ui-devtools": "4.2.1",
     "@storybook/web-components-vite": "^11.0.5",
     "@types/node": "^26.6.12",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
