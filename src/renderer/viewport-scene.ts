@@ -6,7 +6,7 @@ import {
   type NormalizedScene,
 } from "@use-gpu/at3d";
 import { Animate } from "@use-gpu/frame";
-import { Cursor, OrbitControls } from "@use-gpu/interact";
+import { Cursor } from "@use-gpu/interact";
 import { memo, use, type LC, type LiveElement } from "@use-gpu/live";
 import { AutoCanvas, WebGPU } from "@use-gpu/webgpu";
 import {
@@ -14,12 +14,11 @@ import {
   DirectionalLight,
   Environment,
   LinearRGB,
-  OrbitCamera,
   Pass,
   PointLight,
 } from "@use-gpu/workbench";
-import type { vec3 } from "gl-matrix";
 import type { ExhibitPayload, ExhibitPlayback } from "../domain/schema.ts";
+import { CameraRig } from "./navigator-camera.ts";
 
 const ORBIT_LIGHT_STEPS = 12;
 const ORBIT_LIGHT_DURATION = 8;
@@ -36,9 +35,6 @@ const ORBIT_LIGHT_KEYFRAMES = Array.from({ length: ORBIT_LIGHT_STEPS + 1 }, (_, 
     ] as [number, number, number],
   };
 });
-
-const SCENE_CAMERA_TARGET: [number, number, number] = [0, 0.65, 0];
-const MODEL_CAMERA_TARGET: [number, number, number] = [0, 0.05, 0];
 
 export interface ViewportCallbacks {
   readonly onReady: () => void;
@@ -66,30 +62,8 @@ export interface At3dViewportProps {
   readonly callbacks: ViewportCallbacks;
 }
 
-const CameraRig: LC<{ readonly isScene: boolean; readonly children?: LiveElement }> = memo(
-  ({ isScene, children }) =>
-    use(OrbitControls, {
-      radius: isScene ? 6.2 : 4.2,
-      bearing: 0.38,
-      pitch: isScene ? 0.34 : 0.22,
-      target: isScene ? SCENE_CAMERA_TARGET : MODEL_CAMERA_TARGET,
-      render: (radius: number, bearing: number, pitch: number, target: vec3) =>
-        use(OrbitCamera, {
-          radius,
-          bearing,
-          pitch,
-          target,
-          children,
-        }),
-    }),
-  "CameraRig",
-);
-
-const ExhibitSceneGraph: LC<{
-  readonly payload: ExhibitPayload;
-  readonly playback: ExhibitPlayback;
-  readonly callbacks: ViewportCallbacks;
-}> = memo(({ payload, playback, callbacks }) => {
+const ExhibitSceneGraph: LC<At3dViewportProps> = memo((props) => {
+  const { canvas, payload, playback, callbacks } = props;
   const isScene = payload.kind === "scene" && payload.scene !== undefined;
 
   const content: LiveElement = isScene
@@ -164,6 +138,8 @@ const ExhibitSceneGraph: LC<{
     children: [
       use(Cursor, { cursor: "move" }),
       use(CameraRig, {
+        canvas,
+        payloadId: payload.id,
         isScene,
         children: use(Pass, {
           lights: true,
@@ -187,6 +163,6 @@ export const At3dViewportRoot: LC<At3dViewportProps> = ({ canvas, payload, playb
       canvas,
       backgroundColor: [0.045, 0.062, 0.088, 1],
       samples: 4,
-      children: use(ExhibitSceneGraph, { payload, playback, callbacks }),
+      children: use(ExhibitSceneGraph, { canvas, payload, playback, callbacks }),
     }),
   });
