@@ -1,10 +1,11 @@
-import { Effect, Schema } from "effect";
+import { Effect, Schema, SchemaGetter } from "effect";
 import { Command, Mount, UiSchema } from "effect/ui";
 import { Html, HtmlFiles } from "effect/ui/html";
 import { At3dExhibitElement } from "../components/at3d-exhibit.ts";
 import { CATALOG_ENTRIES, loadCatalogPreset } from "../domain/catalog.ts";
 import { importLocalFiles } from "../domain/local-import.ts";
 import {
+  ExhibitKind,
   ExhibitLoadError,
   ExhibitPayloadSchema,
   type ExhibitPayload,
@@ -31,21 +32,54 @@ const Status = Schema.Struct({
   state: Schema.Literals(["connecting", "connected", "waiting", "error"]),
   message: Schema.String,
 });
+
+// Only the inspector's JSON wire needs summaries. The view and Story.fromLog retain
+// the original payload and File references, including their bytes.
+const SceneSummary = Schema.Struct({
+  id: Schema.String,
+  title: Schema.String,
+  kind: ExhibitKind,
+  modelCount: Schema.Int,
+  glbBytes: Schema.Int,
+});
+const LabPayload = Schema.declare(Schema.is(ExhibitPayloadSchema), {
+  toCodecJson: () =>
+    Schema.link<ExhibitPayload>()(SceneSummary, {
+      decode: SchemaGetter.forbidden(() => "Scene metadata cannot restore an exhibit"),
+      encode: SchemaGetter.transform(({ id, title, kind, glb, models }) => {
+        const assets = Object.values(models ?? {});
+        const glbBytes = assets.reduce(
+          (n, asset) => n + (asset.glb?.byteLength ?? 0),
+          glb?.byteLength ?? 0,
+        );
+        return { id, title, kind, modelCount: assets.length, glbBytes };
+      }),
+    }),
+});
+const Files = Schema.Array(
+  Schema.instanceOf(File, {
+    toCodecJson: () =>
+      Schema.link<File>()(Schema.Struct({ name: Schema.String, size: Schema.Int }), {
+        decode: SchemaGetter.forbidden(() => "File metadata cannot restore a file"),
+        encode: SchemaGetter.transform(({ name, size }) => ({ name, size })),
+      }),
+  }),
+);
+
 const Model = Schema.Struct({
   source: Source,
   headless: Schema.Boolean,
   camera: CameraSettings,
   status: Status,
-  payload: Schema.NullOr(ExhibitPayloadSchema),
+  payload: Schema.NullOr(LabPayload),
   selected: Schema.String,
   error: Schema.String,
 });
-const Files = Schema.Array(Schema.instanceOf(File));
 const Message = UiSchema.TaggedEnum({
   SelectScene: { id: Schema.String },
   PickFiles: {},
   ImportFiles: { files: Files },
-  Loaded: { payload: ExhibitPayloadSchema, id: Schema.String },
+  Loaded: { payload: LabPayload, id: Schema.String },
   Failed: { message: Schema.String },
   SetSource: { source: Source },
   Status: Status.fields,

@@ -8,7 +8,7 @@ author: GPT-6.3 Astra
 date: 2026-12-26
 sources:
   - resource: "opencode://ses_d4b8bd804ffeUg0ZNXsvT0lwPf"
-    title: Investigator and implementer of the navigator stories, inspector and Chromium checks
+    title: Navigator stories, inspector metadata codecs and standalone WebGPU replay verification
   - resource: /src/navigator/devtools.ts
     title: Dev-only inspector scope and bounded replay
   - resource: /src/navigator/lab.ts
@@ -43,6 +43,13 @@ directly, or run `pnpm dev` and open the [standalone lab](http://127.0.0.1:5173/
 Click **Scope**, adjust gain, then open the **Effect UI inspector** in the corner.
 Select `ToggleScope` or `SetSpeed` to see the model diff; follow `SelectScene`
 through its command to `Loaded` or `Failed`.
+
+After **Observatory** loads, toggle **Scope**. The Model tab should show
+one `headless` change. Expand `payload` for the scene ID, title, kind,
+model count and total GLB byte length. The [lab's JSON codecs](../src/navigator/lab.ts)
+send only that summary and picked files' names and sizes to the inspector.
+Use in-memory replay for the original objects: exported JSON frames cannot
+reconstruct scene bytes or local files.
 
 In the page's browser console:
 

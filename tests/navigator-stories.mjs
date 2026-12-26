@@ -89,27 +89,40 @@ try {
   assert.equal(await lock.getAttribute("aria-pressed"), "true");
   assert.equal(await inspector.count(), 0, "Inspector must be opt-in");
   await open("lab--camera&devtools");
+  // Before a scene loads, even a broken payload codec can show the null model.
+  await page.waitForFunction(
+    () => document.querySelector("at3d-exhibit")?.payload?.id === "observatory",
+  );
   await lock.click();
   await page.getByRole("button", { name: "Scope", exact: true }).click();
   await page.locator("space-navigator[headless]").waitFor({ state: "attached" });
   if (dev) {
     const panel = inspector.contentFrame();
     await panel.getByRole("button", { name: "Open the Effect UI inspector" }).click();
+    await panel.getByText("Loaded", { exact: true }).first().waitFor();
     await panel.getByText("ToggleScope", { exact: true }).first().waitFor();
+    await panel.getByText("headless", { exact: true }).waitFor();
+    await panel.getByText("1 change", { exact: true }).waitFor();
+    await panel.getByRole("button", { name: "payload", exact: true }).click();
+    await panel.getByText("glbBytes", { exact: true }).waitFor();
     const replay = await page.evaluate(async () => {
       const { replayNavigator } = await import("/src/navigator/devtools.ts");
       const { replayed, divergence, model } = await replayNavigator();
+      const glb = Object.values(model.payload.models)[0].glb;
+      const live = document.querySelector("at3d-exhibit").payload;
       return {
         replayed,
         diverged: !!divergence,
         headless: model.headless,
         locked: model.camera.locked,
+        retainsScene: glb instanceof Uint8Array && glb === Object.values(live.models)[0].glb,
       };
     });
     assert.ok(replay.replayed >= 3);
     assert.equal(replay.diverged, false);
     assert.equal(replay.headless, true);
     assert.equal(replay.locked, false);
+    assert.equal(replay.retainsScene, true);
   } else {
     assert.equal(await inspector.count(), 0, "Inspector must be absent from production");
   }
