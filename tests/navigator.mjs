@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { readGlbDocument } from "@use-gpu/at3d/core";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
 
@@ -85,13 +87,30 @@ try {
     .locator("h2.title")
     .filter({ hasText: "Black Triangle Awakening" })
     .waitFor({ state: "attached" });
+  await page.getByLabel("Scene", { exact: true }).selectOption("woodland-shrine");
+  await page.getByLabel("Construction view").selectOption("platform");
+  await page.getByRole("button", { name: "Dimensions" }).click();
+  await page.getByLabel("Width", { exact: true }).press("End");
+  await page.getByLabel("Steps", { exact: true }).press("End");
+  await page.getByRole("button", { name: "Save GLB" }).waitFor();
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save GLB" }).click();
+  const download = await saved;
+  assert.equal(download.suggestedFilename(), "woodland-shrine-platform.glb");
+  const glb = await readGlbDocument(await readFile(await download.path()));
+  const parts = glb
+    .getRoot()
+    .listNodes()
+    .map((node) => node.getName().split("/")[0]);
+  assert.deepEqual(new Set(parts), new Set(["slab", "corner", "edge", "stairs"]));
+  assert.equal(await page.getByLabel("Steps", { exact: true }).inputValue(), "6");
   await page.setViewportSize({ width: 360, height: 800 });
   await scope.click();
   await instrument.locator("canvas").first().waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   console.log(
-    "SpaceNavigator browser checks passed: held input, scope, button edges, focus, scene and mobile layout.",
+    "SpaceNavigator browser checks passed: held input, scope, button edges, focus, scenes, kit export and mobile layout.",
   );
 } finally {
   await browser.close();

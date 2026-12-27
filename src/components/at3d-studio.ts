@@ -472,15 +472,25 @@ export const At3dStudio = Html.component({
     const isBusy = model.busyAction !== "";
 
     return h.div.children(
-      h.header
-        .class("mast")
-        .children(
-          h.span.class("mark").attr("aria-hidden", "true").children(h.i(), h.i(), h.i(), h.i()),
-          h.span.class("brand").children("AT3D Tile"),
-          h.span.class("section-tag").children("3D Exhibit Studio"),
-          h.a.class("navigator-link").attr("href", "?navigator").children("SpaceNavigator ↗"),
-          h.span.class("fmt").children("USE.GPU · EFFECT UI · DASL WEB TILES"),
-        ),
+      h.header.class("mast").children(
+        h.span.class("mark").attr("aria-hidden", "true").children(h.i(), h.i(), h.i(), h.i()),
+        h.span.class("brand").children("AT3D Tile"),
+        h.span.class("section-tag").children("3D Exhibit Studio"),
+        h.a
+          .class("navigator-link")
+          .attr(
+            "href",
+            model.activePresetId === "woodland-shrine"
+              ? "?navigator&preset=woodland-shrine"
+              : "?navigator",
+          )
+          .children(
+            model.activePresetId === "woodland-shrine"
+              ? "Edit shrine in SpaceNavigator ↗"
+              : "SpaceNavigator ↗",
+          ),
+        h.span.class("fmt").children("USE.GPU · EFFECT UI · DASL WEB TILES"),
+      ),
       h.main.class("studio-main").children(
         h.div.class("intro").children(
           h.div.children(

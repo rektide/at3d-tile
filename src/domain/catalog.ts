@@ -58,6 +58,13 @@ export const CATALOG_ENTRIES: ReadonlyArray<CatalogEntryMeta> = [
     summary:
       "Multi-instance app.at3d.scene placing three modelRef golden prisms over stepped stone plinths.",
   },
+  {
+    id: "woodland-shrine",
+    title: "Woodland Shrine",
+    kind: "scene",
+    badge: "Construction kit",
+    summary: "A forest sword plinth built from a fitted slab, lip, corner stones and stairs.",
+  },
 ];
 
 function makeTrianglePrismMesh(params: {
@@ -640,6 +647,9 @@ export function loadCatalogPreset(id: string): Effect.Effect<ExhibitPayload, Exh
             break;
           case "triforce-shrine":
             pending = buildTriforceShrineScene();
+            break;
+          case "woodland-shrine":
+            pending = import("../shrine/assembly.ts").then(({ makeShrine }) => makeShrine());
             break;
           default:
             return Promise.reject(new Error(`Unknown catalog preset "${id}".`));

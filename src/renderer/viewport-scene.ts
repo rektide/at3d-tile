@@ -20,6 +20,15 @@ import {
 import type { ExhibitPayload, ExhibitPlayback } from "../domain/schema.ts";
 import { CameraRig } from "./navigator-camera.ts";
 
+/** A shadow volume sized for the metre-scale exhibit orbit. */
+export const exhibitShadowMap = {
+  size: [2048, 2048],
+  span: [13, 13],
+  depth: [0, 24],
+  bias: [0, 1 / 1024, 1 / 64],
+  blur: 4,
+};
+
 const ORBIT_LIGHT_STEPS = 12;
 const ORBIT_LIGHT_DURATION = 8;
 const ORBIT_LIGHT_KEYFRAMES = Array.from({ length: ORBIT_LIGHT_STEPS + 1 }, (_, i) => {
@@ -65,10 +74,14 @@ export interface At3dViewportProps {
 const ExhibitSceneGraph: LC<At3dViewportProps> = memo((props) => {
   const { canvas, payload, playback, callbacks } = props;
   const isScene = payload.kind === "scene" && payload.scene !== undefined;
+  const shadows = !!payload.scene?.lights?.some(
+    (light) => light.lightType === "directional" && light.castShadow,
+  );
 
   const content: LiveElement = isScene
     ? use(At3dScene, {
         scene: payload.scene,
+        directionalShadowMap: shadows ? exhibitShadowMap : undefined,
         models: payload.models ? { ...payload.models } : undefined,
         onNormalized: (normalized: NormalizedScene) => {
           callbacks.onReady();
@@ -143,6 +156,7 @@ const ExhibitSceneGraph: LC<At3dViewportProps> = memo((props) => {
         isScene,
         children: use(Pass, {
           lights: true,
+          shadows,
           children: passChildren,
         }),
       }),

@@ -1,5 +1,5 @@
 import { Effect, Schema, SchemaGetter } from "effect";
-import { Command, Mount, UiSchema } from "effect/ui";
+import { Command, Component, Mount, UiSchema } from "effect/ui";
 import { Html, HtmlFiles } from "effect/ui/html";
 import { At3dExhibitElement } from "../components/at3d-exhibit.ts";
 import { CATALOG_ENTRIES, loadCatalogPreset } from "../domain/catalog.ts";
@@ -11,6 +11,8 @@ import {
   type ExhibitPayload,
   type LocalImportError,
 } from "../domain/schema.ts";
+import { kitControls } from "../shrine/controls.ts";
+import { defaults, readKit, SHRINE, ShrineKit, ShrineView, views } from "../shrine/kit.ts";
 import { CameraLink, CameraSettings } from "./camera-link.ts";
 import { makeObservatory } from "./observatory.ts";
 import "./lab.css";
@@ -73,6 +75,9 @@ const Model = Schema.Struct({
   status: Status,
   payload: Schema.NullOr(LabPayload),
   selected: Schema.String,
+  kit: ShrineKit,
+  editing: Schema.Boolean,
+  building: Schema.Boolean,
   error: Schema.String,
 });
 const Message = UiSchema.TaggedEnum({
@@ -82,6 +87,9 @@ const Message = UiSchema.TaggedEnum({
   Loaded: { payload: LabPayload, id: Schema.String },
   Failed: { message: Schema.String },
   SetSource: { source: Source },
+  EditKit: {},
+  Configure: { kit: ShrineKit },
+  Download: {},
   Status: Status.fields,
   ToggleScope: {},
   ToggleLock: {},
@@ -91,8 +99,8 @@ const Message = UiSchema.TaggedEnum({
 
 const LoadScene = Command.make(
   "NavigatorScene",
-  { args: { id: Schema.String, files: Files }, mode: "switch" },
-  ({ id, files }) => {
+  { args: { id: Schema.String, files: Files, kit: Schema.optional(ShrineKit) }, mode: "switch" },
+  ({ id, files, kit }) => {
     const load: Effect.Effect<ExhibitPayload, ExhibitLoadError | LocalImportError> = files.length
       ? importLocalFiles(files)
       : id === "observatory"
@@ -101,13 +109,33 @@ const LoadScene = Command.make(
             catch: (cause) =>
               new ExhibitLoadError({ message: `Observatory: ${String(cause)}`, cause }),
           })
-        : loadCatalogPreset(id);
+        : id === SHRINE
+          ? Effect.tryPromise({
+              try: async (signal) =>
+                (await import("../shrine/assembly.ts")).makeShrine(kit, signal),
+              catch: (cause) =>
+                new ExhibitLoadError({ message: `Woodland Shrine: ${String(cause)}`, cause }),
+            })
+          : loadCatalogPreset(id);
     return load.pipe(
       Effect.match({
         onSuccess: (payload) => Message.Loaded({ payload, id }),
         onFailure: ({ message }) => Message.Failed({ message }),
       }),
     );
+  },
+);
+
+const Download = Command.make(
+  "DownloadShrine",
+  { args: { payload: LabPayload, view: ShrineView } },
+  ({ payload, view }) => {
+    const bytes = Object.values(payload.models ?? {})[0]?.glb;
+    if (!bytes) return Effect.succeed(Component.noop);
+    const file = new File([new Uint8Array(bytes)], `${SHRINE}-${view}.glb`, {
+      type: "model/gltf-binary",
+    });
+    return HtmlFiles.download(file).pipe(Effect.as(Component.noop));
   },
 );
 
@@ -124,7 +152,12 @@ const exhibitTheme = `
 
 export const NavigatorLab = Html.component({
   name: "NavigatorLab",
-  props: Schema.Struct({ source: Source, headless: Schema.Boolean, preset: Schema.String }),
+  props: Schema.Struct({
+    source: Source,
+    headless: Schema.Boolean,
+    preset: Schema.String,
+    kit: Schema.optional(ShrineKit),
+  }),
   model: Model,
   message: Message,
 }).make({
@@ -136,10 +169,25 @@ export const NavigatorLab = Html.component({
       status: { state: "connecting", message: "Connecting…" },
       payload: null,
       selected: $.props.preset,
+      kit: $.props.kit ?? defaults,
+      editing: false,
+      building: true,
       error: "",
-    }).run(LoadScene.make({ id: $.props.preset, files: [] })),
+    }).run(LoadScene.make({ id: $.props.preset, files: [], kit: $.props.kit })),
   update: {
-    SelectScene: ($, { id }) => $.evolve({ error: "" }).run(LoadScene.make({ id, files: [] })),
+    SelectScene: ($, { id }) =>
+      $.evolve({ error: "", building: true }).run(
+        LoadScene.make({ id, files: [], kit: $.model.kit }),
+      ),
+    EditKit: ($) => $.evolve({ editing: !$.model.editing }),
+    Configure: ($, { kit }) =>
+      $.evolve({ kit, error: "", building: true }).run(
+        LoadScene.make({ id: SHRINE, files: [], kit }),
+      ),
+    Download: ($) =>
+      $.model.payload && $.model.selected === SHRINE && !$.model.building && !$.model.error
+        ? $.run(Download.make({ payload: $.model.payload, view: $.model.kit.view }))
+        : $.model,
     PickFiles: ($) =>
       $.run(
         HtmlFiles.pick(({ files }) => Message.ImportFiles({ files }), {
@@ -148,15 +196,18 @@ export const NavigatorLab = Html.component({
         }),
       ),
     ImportFiles: ($, { files }) =>
-      files.length ? $.evolve({ error: "" }).run(LoadScene.make({ id: "local", files })) : $.model,
+      files.length
+        ? $.evolve({ error: "", building: true }).run(LoadScene.make({ id: "local", files }))
+        : $.model,
     Loaded: ($, { payload, id }) =>
       $.evolve({
         payload,
         selected: id,
+        building: false,
         error: "",
         camera: { ...$.model.camera, home: $.model.camera.home + 1 },
       }),
-    Failed: ($, { message }) => $.evolve({ error: message }),
+    Failed: ($, { message }) => $.evolve({ error: message, building: false }),
     SetSource: ($, { source }) => $.evolve({ source }),
     Status: ($, { state, message }) => $.evolve({ status: { state, message } }),
     ToggleScope: ($) => $.evolve({ headless: !$.model.headless }),
@@ -165,7 +216,10 @@ export const NavigatorLab = Html.component({
     Home: ($) => $.evolve({ camera: { ...$.model.camera, home: $.model.camera.home + 1 } }),
   },
   view: (h, model) => {
-    const { source, headless, status, camera } = model;
+    const { source, headless, status, camera, kit } = model;
+    const shrine = model.selected === SHRINE;
+    const adjustable = shrine && kit.view !== "sword";
+    const configure = (kit: ShrineKit) => Message.Configure({ kit });
     const keyboard = source === "manual";
     const hardware = !keyboard && source !== "demo";
     return h.main
@@ -239,8 +293,35 @@ export const NavigatorLab = Html.component({
                     ? h.option.attr("value", "local").children(model.payload?.title ?? "Local")
                     : null,
                 ),
+              shrine
+                ? h.select
+                    .attr("aria-label", "Construction view")
+                    .value(kit.view)
+                    .on("change", ({ value }) =>
+                      configure({ ...kit, view: Schema.decodeUnknownSync(ShrineView)(value) }),
+                    )
+                    .children(
+                      ...Object.entries(views).map(([id, label]) =>
+                        h.option.attr("value", id).children(label),
+                      ),
+                    )
+                : null,
+              adjustable
+                ? h.button
+                    .attr("aria-expanded", `${model.editing}`)
+                    .on("click", Message.EditKit())
+                    .children("Dimensions")
+                : null,
+              shrine
+                ? h.button
+                    .class("kit-download")
+                    .disabled(model.building || !!model.error)
+                    .on("click", Message.Download())
+                    .children(model.building ? "Building…" : "Save GLB")
+                : null,
               h.button.on("click", Message.PickFiles()).children("Open GLB / scene"),
             ),
+            adjustable && model.editing ? kitControls(h, kit, configure) : null,
             model.error ? h.p.class("lab-error").attr("role", "alert").children(model.error) : null,
             At3dExhibitElement(h)
               .manifestPath("")
@@ -297,5 +378,6 @@ export function labProps(params: URLSearchParams) {
     source: Schema.is(Source)(input) ? input : ("auto" as const),
     headless: params.has("headless"),
     preset: preset && CATALOG_ENTRIES.some((entry) => entry.id === preset) ? preset : "observatory",
+    kit: readKit(params),
   };
 }

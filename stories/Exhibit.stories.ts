@@ -98,6 +98,11 @@ export const TriforceShrineScene: Story = {
   args: { preset: "triforce-shrine" },
 };
 
+export const WoodlandShrine: Story = {
+  name: "Woodland Shrine",
+  args: { preset: "woodland-shrine" },
+};
+
 export const CustomTheme: Story = {
   name: "Custom Theme CSS",
   args: {
