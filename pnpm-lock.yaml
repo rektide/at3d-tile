@@ -5,6 +5,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@use-gpu/core': file:../usegpu-at3d/packages/core
+  '@use-gpu/math': file:../usegpu-at3d/packages/math
   '@use-gpu/workbench': file:../usegpu-at3d/packages/workbench
 
 importers:
@@ -30,8 +32,8 @@ importers:
         specifier: file:../usegpu-at3d/packages/at3d
         version: file:../usegpu-at3d/packages/at3d(@types/node@26.6.12)
       '@use-gpu/core':
-        specifier: ^0.21.0
-        version: 0.21.0
+        specifier: file:../usegpu-at3d/packages/core
+        version: file:../usegpu-at3d/packages/core
       '@use-gpu/frame':
         specifier: ^0.21.0
         version: 0.21.0
@@ -45,8 +47,8 @@ importers:
         specifier: ^0.21.0
         version: 0.21.0
       '@use-gpu/math':
-        specifier: ^0.21.0
-        version: 0.21.0
+        specifier: file:../usegpu-at3d/packages/math
+        version: file:../usegpu-at3d/packages/math
       '@use-gpu/parse':
         specifier: ^0.21.0
         version: 0.21.0
@@ -1504,8 +1506,8 @@ packages:
   '@use-gpu/at3d@file:../usegpu-at3d/packages/at3d':
     resolution: {directory: ../usegpu-at3d/packages/at3d, type: directory}
 
-  '@use-gpu/core@0.21.0':
-    resolution: {integrity: sha512-qBROHyBMzMC+gxnr1Q9+CrIiefDN/wqGoZV8UDBam+ZsiXs/q5wlZT1MufDoe8j97RzOMz7/EmVxS56qGkeE1Q==}
+  '@use-gpu/core@file:../usegpu-at3d/packages/core':
+    resolution: {directory: ../usegpu-at3d/packages/core, type: directory}
 
   '@use-gpu/frame@0.21.0':
     resolution: {integrity: sha512-EOAaGBhMQAWdzi4DgDdtW3QQBotjSI7ZI6T9Di3QFwfyLzABOqxPm77Vu4fLBbRVXIP0tqKXmxTMun6A01ch3Q==}
@@ -1522,8 +1524,8 @@ packages:
   '@use-gpu/live@0.21.0':
     resolution: {integrity: sha512-P7agkiCxnfGZ5rRmSlkcyNDOgKZJPYT+kT+OE+7NpaGxL5td2eJo5a9HQf/0I0Q/QtBcj4xludkd96KxNPnbDg==}
 
-  '@use-gpu/math@0.21.0':
-    resolution: {integrity: sha512-XlOlEuKxwViwCH04dnwlpj87lcM+adP1L0DUflEtJ3+mA3XcDJ+S/44DhpZz04UqU70xm4t4Q37mlAfhJN7OfQ==}
+  '@use-gpu/math@file:../usegpu-at3d/packages/math':
+    resolution: {directory: ../usegpu-at3d/packages/math, type: directory}
 
   '@use-gpu/parse@0.21.0':
     resolution: {integrity: sha512-WHgBJT/cXDHlKgAqnBzGFt1ZnQNLd7Xil8vBfc5Nv64SfPzzYGHeqdnERpO2gEInIzaOtvQm/92dKs3tWGGWTg==}
@@ -3067,11 +3069,11 @@ snapshots:
     dependencies:
       '@gltf-transform/core': 4.5.1
       '@gltf-transform/functions': 4.5.1(@types/node@26.6.12)
-      '@use-gpu/core': 0.21.0
+      '@use-gpu/core': file:../usegpu-at3d/packages/core
       '@use-gpu/frame': 0.21.0
       '@use-gpu/gltf': 0.21.0
       '@use-gpu/live': 0.21.0
-      '@use-gpu/math': 0.21.0
+      '@use-gpu/math': file:../usegpu-at3d/packages/math
       '@use-gpu/parse': 0.21.0
       '@use-gpu/scene': 0.21.0
       '@use-gpu/shader': 0.21.0
@@ -3083,9 +3085,9 @@ snapshots:
       - '@75lb/nature'
       - '@types/node'
 
-  '@use-gpu/core@0.21.0':
+  '@use-gpu/core@file:../usegpu-at3d/packages/core':
     dependencies:
-      '@use-gpu/math': 0.21.0
+      '@use-gpu/math': file:../usegpu-at3d/packages/math
       '@use-gpu/state': 0.21.0
       earcut: 2.2.4
       gl-matrix: 3.4.3
@@ -3093,16 +3095,16 @@ snapshots:
 
   '@use-gpu/frame@0.21.0':
     dependencies:
-      '@use-gpu/core': 0.21.0
+      '@use-gpu/core': file:../usegpu-at3d/packages/core
       '@use-gpu/live': 0.21.0
-      '@use-gpu/math': 0.21.0
+      '@use-gpu/math': file:../usegpu-at3d/packages/math
       '@use-gpu/parse': 0.21.0
       '@use-gpu/state': 0.21.0
       '@use-gpu/traits': 0.21.0
 
   '@use-gpu/gltf@0.21.0':
     dependencies:
-      '@use-gpu/core': 0.21.0
+      '@use-gpu/core': file:../usegpu-at3d/packages/core
       '@use-gpu/frame': 0.21.0
       '@use-gpu/live': 0.21.0
       '@use-gpu/shader': 0.21.0
@@ -3126,16 +3128,16 @@ snapshots:
 
   '@use-gpu/live@0.21.0': {}
 
-  '@use-gpu/math@0.21.0': {}
+  '@use-gpu/math@file:../usegpu-at3d/packages/math': {}
 
   '@use-gpu/parse@0.21.0':
     dependencies:
-      '@use-gpu/core': 0.21.0
+      '@use-gpu/core': file:../usegpu-at3d/packages/core
       gl-matrix: 3.4.3
 
   '@use-gpu/plot@0.21.0':
     dependencies:
-      '@use-gpu/core': 0.21.0
+      '@use-gpu/core': file:../usegpu-at3d/packages/core
       '@use-gpu/frame': 0.21.0
       '@use-gpu/live': 0.21.0
       '@use-gpu/shader': 0.21.0
@@ -3145,7 +3147,7 @@ snapshots:
 
   '@use-gpu/scene@0.21.0':
     dependencies:
-      '@use-gpu/core': 0.21.0
+      '@use-gpu/core': file:../usegpu-at3d/packages/core
       '@use-gpu/frame': 0.21.0
       '@use-gpu/live': 0.21.0
       '@use-gpu/shader': 0.21.0
@@ -3175,7 +3177,7 @@ snapshots:
 
   '@use-gpu/webgpu@0.21.0':
     dependencies:
-      '@use-gpu/core': 0.21.0
+      '@use-gpu/core': file:../usegpu-at3d/packages/core
       '@use-gpu/live': 0.21.0
       '@use-gpu/workbench': file:../usegpu-at3d/packages/workbench
     transitivePeerDependencies:
@@ -3185,11 +3187,11 @@ snapshots:
 
   '@use-gpu/workbench@file:../usegpu-at3d/packages/workbench':
     dependencies:
-      '@use-gpu/core': 0.21.0
+      '@use-gpu/core': file:../usegpu-at3d/packages/core
       '@use-gpu/frame': 0.21.0
       '@use-gpu/glyph': 0.21.0
       '@use-gpu/live': 0.21.0
-      '@use-gpu/math': 0.21.0
+      '@use-gpu/math': file:../usegpu-at3d/packages/math
       '@use-gpu/parse': 0.21.0
       '@use-gpu/shader': 0.21.0
       '@use-gpu/state': 0.21.0

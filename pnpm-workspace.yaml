@@ -2,4 +2,6 @@ allowBuilds:
   esbuild: true
 
 overrides:
+  "@use-gpu/core": "file:../usegpu-at3d/packages/core"
+  "@use-gpu/math": "file:../usegpu-at3d/packages/math"
   "@use-gpu/workbench": "file:../usegpu-at3d/packages/workbench"
