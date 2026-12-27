@@ -22,6 +22,20 @@ Following the same studio/exhibit split as `pr-tile`:
 
 ## Commands
 
+The studio consumes built packages from a sibling `../usegpu-at3d` checkout. After
+installing that checkout's dependencies, build its local packages first:
+
+```sh
+pnpm -C ../usegpu-at3d/packages/core build
+pnpm -C ../usegpu-at3d/packages/math build
+pnpm -C ../usegpu-at3d/packages/workbench build
+pnpm -C ../usegpu-at3d/packages/at3d build
+pnpm install
+```
+
+Use the matching `woodland` or `navigator` branch of the Use.GPU fork.
+Rebuild and reinstall after changing the linked packages.
+
 ```sh
 pnpm install
 pnpm dev              # Static studio dev server (serves live /viewer.js for baking)
