@@ -7,6 +7,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
+    "export:shrine": "node scripts/export-shrine.ts",
     "preview": "vite preview",
     "build": "pnpm run build:viewer && pnpm run build:studio && pnpm run build:cem",
     "build:cem": "cem generate --include src/navigator/element.ts --output dist/custom-elements.json",

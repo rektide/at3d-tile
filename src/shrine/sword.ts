@@ -32,18 +32,21 @@ function blade(): CapturedMesh {
     [0.038 - w, y, -0.028],
   ];
   const profiles = [
-    section(0.77, 0.103, 0.004),
+    section(1.015, 0.111, 0.007),
     section(1.813, 0.137, 0.017),
     section(1.88, 0.15, 0.019),
     section(1.925, 0.119, 0.015),
     section(2.09, 0.119, 0.015),
   ];
-  steel.join([edge, silver, blue, blue, silver, edge], ...profiles);
-  // A fan from the axis rather than the lip of the concave fuller.
-  for (const end of [profiles[0].toReversed(), profiles[profiles.length - 1]]) {
-    for (let i = 0; i < end.length; i++) {
-      steel.face(silver, [end[i], end[(i + 1) % end.length], [0, end[i][1], 0]]);
-    }
+  const bevels = [edge, silver, blue, blue, silver, edge];
+  steel.join(bevels, ...profiles);
+  // Carry each facet to a common point inside the mortise, visible when lifted out.
+  const base = profiles[0];
+  const top = profiles[profiles.length - 1];
+  for (let i = 0; i < base.length; i++) {
+    const j = (i + 1) % base.length;
+    steel.face(bevels[i % bevels.length], [base[j], base[i], [0, 0.77, 0]]);
+    steel.face(silver, [top[i], top[j], [0, top[i][1], 0]]);
   }
   return steel.mesh("sword/blade", anchor);
 }

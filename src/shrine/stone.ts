@@ -423,10 +423,14 @@ export async function* plinth(): AsyncGenerator<CapturedMesh> {
   yield cap.mesh("plinth/mortised-capital", anchor);
 }
 
-export async function* stonework(options: StoneOptions = {}): AsyncGenerator<CapturedMesh> {
+export async function* platform(options: StoneOptions = {}): AsyncGenerator<CapturedMesh> {
   yield* slab(options);
   yield* edge(options);
   yield* corner(options);
   yield* stairs(options);
+}
+
+export async function* stonework(options: StoneOptions = {}): AsyncGenerator<CapturedMesh> {
+  yield* platform(options);
   yield* plinth();
 }
