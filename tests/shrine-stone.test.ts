@@ -9,10 +9,11 @@ import { sword } from "../src/shrine/sword.ts";
 async function survey(source: AsyncIterable<CapturedMesh>) {
   const faces: [vec3, vec3, vec3][] = [];
   for await (const mesh of source) {
-    const matrix = mat4.fromRotationTranslation(
+    const matrix = mat4.fromRotationTranslationScale(
       mat4.create(),
       mesh.rotation ?? [0, 0, 0, 1],
       mesh.translation ?? [0, 0, 0],
+      mesh.scale ?? [1, 1, 1],
     );
     for (const { positions, normals, indices } of mesh.primitives) {
       if (!indices || !normals) throw new Error(`Missing indexed faces: ${mesh.name}`);
@@ -66,11 +67,13 @@ it.each([
   expect(height(kit.width / 2 - 0.14, -0.21)).toBeCloseTo(kit.rim);
 });
 
-it("leaves a real slot below the bronze seat and centers the sword over it", async () => {
-  const stone = await survey(stonework());
-  const weapon = await survey(sword());
-  expect(stone(0.01, -0.145)).toBeLessThan(0.77);
-  expect(stone(0.01, -0.145)).toBeGreaterThan(0.7);
-  expect(stone(0.01, -0.075)).toBeCloseTo(0.94);
-  expect(weapon(0.01, -0.145)).toBeCloseTo(2.7);
-});
+it.each([0.8, 0.94, 1.12])(
+  "keeps the sword seated when the stand is %d metres tall",
+  async (height) => {
+    const stone = await survey(stonework({ height }));
+    const weapon = await survey(sword({ height }));
+    expect(stone(0.01, -0.145)).toBeCloseTo(height - 0.186);
+    expect(stone(0.01, -0.075)).toBeCloseTo(height);
+    expect(weapon(0.01, -0.145)).toBeCloseTo(height + 1.76);
+  },
+);

@@ -31,7 +31,7 @@ export async function* shrinePieces(
     case "woodland":
     case "shrine":
       yield* stonework(stone);
-      yield* sword();
+      yield* sword(stone);
       if (view === "woodland") {
         const { glade } = await import("./glade.ts");
         yield* glade();
@@ -43,8 +43,8 @@ export async function* shrinePieces(
       yield* move(edge(stone), [0, 0.35, 0]);
       yield* move(corner(stone), [0, 0.7, 0]);
       yield* move(stairs(stone), [0, 0, 0.62]);
-      yield* move(plinth(), [0, 1.05, 0]);
-      yield* move(sword(), [0, 1.85, 0]);
+      yield* move(plinth(stone), [0, 1.05, 0]);
+      yield* move(sword(stone), [0, 1.85, 0]);
       return;
     case "platform":
       return yield* platform(stone);
@@ -61,9 +61,9 @@ export async function* shrinePieces(
     case "stairs":
       return yield* stairs(stone);
     case "plinth":
-      return yield* plinth();
+      return yield* plinth(stone);
     case "sword":
-      return yield* sword();
+      return yield* sword(stone);
   }
 }
 
@@ -80,8 +80,13 @@ function placement(view: ShrineView, { min, max }: BuiltGlbResult["bounds"]): Bu
   const span = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
   const scale = (view === "exploded" ? 3.7 : 3.45) / span;
   const center = (i: number) => ((max[i] + min[i]) * scale) / 2;
+  // Tip small pieces toward the viewer so the top cuts are visible at close range.
+  const tilt = view === "corner" || view === "edge" ? 0.48 : view === "plinth" ? 0.16 : 0;
+  const c = Math.cos(tilt);
+  const s = Math.sin(tilt);
   return {
-    position: [-center(0), 0.65 - center(1), -center(2)],
+    position: [-center(0), 0.65 - c * center(1) + s * center(2), -s * center(1) - c * center(2)],
+    rotation: [tilt, 0, 0],
     scale: [scale, scale, scale],
   };
 }
@@ -118,7 +123,7 @@ export async function makeShrine(
   kit: ShrineKit = defaults,
   signal?: AbortSignal,
 ): Promise<ExhibitPayload> {
-  const { view, width, depth, steps, rim } = kit;
+  const { view, width, depth, steps, rim, height } = kit;
   const { glb, metadata, bounds } = await buildShrine(kit, signal);
   const name = view === "woodland" ? "Woodland Shrine" : `Woodland Shrine · ${views[view]}`;
   const bundle = await createAt3dBundle({
@@ -132,7 +137,7 @@ export async function makeShrine(
   });
   const [uri, record] = Object.entries(bundle.models)[0];
   return {
-    id: `${SHRINE}:${view}:${width}:${depth}:${steps}:${rim}`,
+    id: `${SHRINE}:${view}:${width}:${depth}:${steps}:${rim}:${height}`,
     title: name,
     kind: "scene",
     description: bundle.scene.description ?? "",

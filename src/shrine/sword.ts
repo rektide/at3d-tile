@@ -1,6 +1,6 @@
 import type { CapturedMesh, Vec3 } from "@use-gpu/at3d/core";
 import { bronze, Cut, finish } from "./cut.ts";
-import { socketZ } from "./stone.ts";
+import { seatLift, socketZ, type StoneOptions } from "./stone.ts";
 
 const silver = finish("Moon silver", [0.72, 0.877, 0.977], 0.52, 0.29, [0.163, 0.219, 0.268]);
 const edge = finish("Burnished edge", [0.955, 0.99, 1], 0.44, 0.19, [0.38, 0.44, 0.48]);
@@ -11,9 +11,7 @@ const violet = finish("Iridescent violet", [0.303, 0.178, 0.749], 0.39, 0.28);
 const indigo = finish("Midnight blue", [0.037, 0.03, 0.171], 0.42, 0.35);
 const amber = finish("Sunlit amber", [0.96, 0.33, 0.046], 0.23, 0.18, [0.334, 0.07, 0.005]);
 
-const anchor: Vec3 = [0, 0, socketZ];
-
-function blade(): CapturedMesh {
+function blade(anchor: Vec3): CapturedMesh {
   const steel = new Cut();
   // The fuller is hollow ground on both faces. Separate bevels down each edge
   // catch the light even when the viewer looks squarely down a flat.
@@ -51,7 +49,7 @@ function blade(): CapturedMesh {
   return steel.mesh("sword/blade", anchor);
 }
 
-function guard(): CapturedMesh {
+function guard(anchor: Vec3): CapturedMesh {
   const bow = new Cut();
   // Carry a lozenge section along two outward-turning shoots. The crown facet,
   // belly and underside have distinct tempers instead of applied trim.
@@ -85,7 +83,7 @@ function guard(): CapturedMesh {
 }
 
 /** A double-faced amber seed in a narrow folded bezel. */
-function heart(): CapturedMesh {
+function heart(anchor: Vec3): CapturedMesh {
   const mount = new Cut();
   function seed(width: number, height: number, z: number): Vec3[] {
     const y = 2.091;
@@ -118,7 +116,7 @@ function heart(): CapturedMesh {
   return mount.mesh("sword/amber-seed", anchor);
 }
 
-function hilt(): CapturedMesh {
+function hilt(anchor: Vec3): CapturedMesh {
   const grip = new Cut();
   const ring = (r: number, y: number, slant = 0): Vec3[] =>
     Array.from({ length: 10 }, (_, i) => {
@@ -147,9 +145,12 @@ function hilt(): CapturedMesh {
   return grip.mesh("sword/wrapped-hilt", anchor);
 }
 
-export async function* sword(): AsyncGenerator<CapturedMesh> {
-  yield blade();
-  yield guard();
-  yield heart();
-  yield hilt();
+export async function* sword(
+  options: Pick<StoneOptions, "height"> = {},
+): AsyncGenerator<CapturedMesh> {
+  const anchor: Vec3 = [0, seatLift(options), socketZ];
+  yield blade(anchor);
+  yield guard(anchor);
+  yield heart(anchor);
+  yield hilt(anchor);
 }

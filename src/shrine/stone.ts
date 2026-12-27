@@ -6,6 +6,8 @@ export interface StoneOptions {
   depth?: number;
   steps?: number;
   rim?: number;
+  /** Elevation of the bronze seat above the deck. */
+  height?: number;
 }
 
 const deckZ = -0.35;
@@ -14,6 +16,11 @@ const border = 0.255;
 const returnLength = 0.48;
 const gate = 0.835;
 export const socketZ = -0.15;
+
+export function seatLift({ height = 0.94 }: Pick<StoneOptions, "height">): number {
+  if (!(height >= 0.8 && height <= 1.12)) throw new RangeError("Plinth height must be 0.80–1.12");
+  return height - 0.94;
+}
 
 function dimensions({ width = 4, depth = 3.2, steps = 4, rim = 0.085 }: StoneOptions) {
   if (!(width >= 3.4 && width <= 4.8)) throw new RangeError("Deck width must be 3.4–4.8");
@@ -362,7 +369,10 @@ function tablet(die: Cut, turn: number, bottom: Vec3[], top: Vec3[]) {
 
 /** Clipped foot, carved die and overhanging capital. The mortise is open,
  * with a bronze lining and a dark floor below the embedded end of the blade. */
-export async function* plinth(): AsyncGenerator<CapturedMesh> {
+export async function* plinth(
+  options: Pick<StoneOptions, "height"> = {},
+): AsyncGenerator<CapturedMesh> {
+  const lift = seatLift(options);
   const anchor: Vec3 = [0, 0, socketZ];
   const foot = new Cut();
   foot.solid(
@@ -392,7 +402,13 @@ export async function* plinth(): AsyncGenerator<CapturedMesh> {
     die.face(ash, [bottom[i], bottom[k], top[k], top[i]]);
   }
   die.face(chalk, top);
-  yield die.mesh("plinth/seed-carving", anchor);
+  // Stretch only the middle course about its bottom arris. The foot, overhang,
+  // bronze lining and depth of the mortise keep their original profiles.
+  const stretch = 1 + lift / (0.674 - 0.25);
+  yield {
+    ...die.mesh("plinth/seed-carving", [0, 0.25 * (1 - stretch), socketZ]),
+    scale: [1, stretch, 1],
+  };
 
   const cap = new Cut();
   cap.solid(schist, top, octagon(0.483, 0.396, 0.138, 0.702));
@@ -420,7 +436,7 @@ export async function* plinth(): AsyncGenerator<CapturedMesh> {
   const cavity = octagon(0.142, 0.053, 0.028, 0.754);
   cap.join(joint, mouth, cavity);
   cap.face(joint, cavity);
-  yield cap.mesh("plinth/mortised-capital", anchor);
+  yield cap.mesh("plinth/mortised-capital", [0, lift, socketZ]);
 }
 
 export async function* platform(options: StoneOptions = {}): AsyncGenerator<CapturedMesh> {
@@ -432,5 +448,5 @@ export async function* platform(options: StoneOptions = {}): AsyncGenerator<Capt
 
 export async function* stonework(options: StoneOptions = {}): AsyncGenerator<CapturedMesh> {
   yield* platform(options);
-  yield* plinth();
+  yield* plinth(options);
 }
